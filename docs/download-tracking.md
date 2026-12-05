@@ -102,7 +102,13 @@ Live since 2026-12-05, about 15:05 UTC:
   the 5th show as that day's first row;
 - flashwatch.app redeployed with the counter and the short links, checked live
   (`/tiktok` -> 302 `/?src=tiktok`, the counter answering 204, the event in the
-  store and in the report; the check's event was then deleted).
+  store and in the report; the check's event was then deleted);
+- **new and update split from about 15:25 UTC**: v2.1.0, released before the
+  split, was given `Flashwatch-win64.exe` by hand (same SHA-256 as its
+  `Flashwatch.exe`, checked against GitHub's digest), and the live page's
+  buttons switched to it by themselves. Every release from now on carries both
+  files. Fetching the copy to upload it counted one download of v2.1.0's
+  `Flashwatch.exe` that day.
 
 To check the counter again after a deploy:
 
@@ -115,23 +121,19 @@ deploy must use the command in `site/README.md` (`_redirects`, `npm ci --prefix
 netlify`, `--functions netlify/functions`) from a checkout that has 05acb77;
 anything else switches counting off.
 
-Still to come:
+Still to come: the README's two download links still fetch `Flashwatch.exe`,
+so people arriving from GitHub count as **update**. Pointing them at
+`releases/latest/download/Flashwatch-win64.exe` moves them to **new**.
 
-1. **The second file appears with the next release.** Until a release carries
-   it, the site keeps linking to `Flashwatch.exe` (it switches by itself as soon
-   as the latest release has the other), and new and update stay mixed. To split
-   them before the next release, add the file to v2.1.0 by hand -- the same
-   bytes, so nothing changes for anyone:
+If a release is ever published without the second file (a hand-made one, say),
+the page falls back to `Flashwatch.exe` by itself; add the file afterwards the
+way v2.1.0 got it:
 
-   ```powershell
-   gh release download v2.1.0 -R abenfraj/flashwatch -p Flashwatch.exe -D $env:TEMP\fw
-   Rename-Item $env:TEMP\fw\Flashwatch.exe Flashwatch-win64.exe
-   gh release upload v2.1.0 -R abenfraj/flashwatch $env:TEMP\fw\Flashwatch-win64.exe
-   ```
-
-2. **Once a release carries it**, point the README's two download links at
-   `releases/latest/download/Flashwatch-win64.exe`, so people arriving from
-   GitHub land in **new** too. Not before: that address does not exist yet.
+```powershell
+gh release download vX.Y.Z -R abenfraj/flashwatch -p Flashwatch.exe -D $env:TEMP\fw
+Rename-Item $env:TEMP\fw\Flashwatch.exe Flashwatch-win64.exe
+gh release upload vX.Y.Z -R abenfraj/flashwatch $env:TEMP\fw\Flashwatch-win64.exe
+```
 
 ## Where the data lives
 
