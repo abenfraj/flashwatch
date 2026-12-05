@@ -42,6 +42,13 @@ VERSION_FILE = ROOT / "src" / "version.py"
 NOTES_FILE = ROOT / "RELEASE_NOTES.md"
 HIGHLIGHTS_DIR = ROOT / ".github" / "highlights"
 
+# Every release carries the executable twice. The in-app updater has asked for
+# UPDATER_ASSET by name since it first shipped; new players are pointed at
+# SITE_ASSET, so GitHub's per-file counts tell the two apart
+# (tools/download_stats.py). Same bytes, copied in the release workflow.
+UPDATER_ASSET = "Flashwatch.exe"
+SITE_ASSET = "Flashwatch-win64.exe"
+
 FIRST_VERSION = (0, 1, 0)
 TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 
@@ -183,13 +190,14 @@ def format_notes(version: str, commits, previous: str | None, *,
         "the update itself (banner at the top of its window), then replaces its "
         "own executable. Your settings are kept.",
         "",
-        "**First install:** download `Flashwatch.exe` below, put it in a folder of "
-        "its own and double-click it. Windows says \"Windows protected your PC\" "
-        "because the file is not signed: *More info* -> *Run anyway*. Internet is "
-        "needed on the first launch, for the champion icons.",
+        f"**First install:** download `{SITE_ASSET}` below, put it in a folder "
+        "of its own and double-click it. Windows says \"Windows protected your "
+        "PC\" because the file is not signed: *More info* -> *Run anyway*. "
+        "Internet is needed on the first launch, for the champion icons. "
+        f"(`{UPDATER_ASSET}` is the same file, the one the in-app update fetches.)",
         "",
         "**En français :** déjà installé, lancez-le et acceptez la mise à jour "
-        "proposée. Sinon, téléchargez `Flashwatch.exe`, placez-le dans son propre "
+        f"proposée. Sinon, téléchargez `{SITE_ASSET}`, placez-le dans son propre "
         "dossier et double-cliquez (*Informations complémentaires* -> *Exécuter "
         "quand même*).",
     ]

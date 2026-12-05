@@ -22,3 +22,6 @@ dist/
 
 # Netlify CLI link to the site (flashwatch.app); local state, not source.
 .netlify/
+
+# The site function's dependencies (netlify/package.json); npm ci --prefix netlify
+node_modules/

@@ -1183,6 +1183,11 @@ for (const button of document.querySelectorAll(".langsw button")) {
 const GITHUB_USER = "abenfraj";
 const GITHUB_REPO = "flashwatch";
 const FILE_NAME  = "Flashwatch.exe";
+// The same file under a second name, which only this page links to. Every in-app
+// updater ever shipped fetches FILE_NAME by name, so GitHub's two counts tell new
+// players apart from updates (docs/download-tracking.md). Releases from before
+// it lack it: renderReleases switches the buttons over once the latest has it.
+const SITE_FILE  = "Flashwatch-win64.exe";
 
 const RELEASES = `https://github.com/${GITHUB_USER}/${GITHUB_REPO}/releases`;
 const DOWNLOAD = `${RELEASES}/latest/download/${FILE_NAME}`;
@@ -1228,7 +1233,8 @@ const megabytes = (bytes) => `${Math.round(bytes / 1048576)} ${LANG === "fr" ? "
 
 function assetOf(release) {
   const assets = release.assets || [];
-  return assets.find(a => a.name === FILE_NAME)
+  return assets.find(a => a.name === SITE_FILE)
+      || assets.find(a => a.name === FILE_NAME)
       || assets.find(a => a.name.toLowerCase().endsWith(".exe"));
 }
 
@@ -1247,6 +1253,7 @@ function renderReleases() {
     [localDate(latest.published_at), size].filter(Boolean).join(", ");
   document.getElementById("latest-notes").innerHTML = markdownLite(latest.body);
   document.getElementById("latest").hidden = false;
+  if (asset) for (const a of document.querySelectorAll("[data-dl]")) a.href = asset.browser_download_url;
   // The buttons say which version they fetch, and its real size.
   for (const el of document.querySelectorAll("[data-dl-detail]")) {
     el.textContent = [latest.tag_name, size, "Windows 10/11"].filter(Boolean).join(", ");
@@ -1292,6 +1299,53 @@ async function loadReleases() {
     }
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   1c. COUNTING. One anonymous beacon per page view and per download click, to
+   /api/e (netlify/functions/event.mjs): the campaign tag the link carried
+   (?src=tiktok, ?cmp=video-12), the host of the site that sent the visitor --
+   never the address itself -- and for a download, which file. No cookie, no
+   identifier, nothing kept in the browser; the server adds the country and the
+   kind of device and stores neither the IP nor the user agent.
+
+   It must never cost a download: fire and forget, and the links still go
+   straight to GitHub whatever happens here. Only on the real site, so a local
+   copy or a preview counts nothing. tools/download_stats.py reads the result.
+   ═══════════════════════════════════════════════════════════════════ */
+const COUNTED_HOSTS = ["flashwatch.app", "www.flashwatch.app"];
+const VISIT = (() => {
+  const query = new URLSearchParams(location.search);
+  const first = (...names) => names.map(n => query.get(n)).find(Boolean) || "";
+  let from = "";
+  try { from = new URL(document.referrer).hostname; } catch (_) { /* none */ }
+  return {
+    src: first("src", "ref", "utm_source", "via"),
+    cmp: first("cmp", "utm_campaign", "utm_content"),
+    from: from === location.hostname ? "" : from,
+  };
+})();
+
+function count(kind, detail = "") {
+  if (!COUNTED_HOSTS.includes(location.hostname)) return;
+  const body = new URLSearchParams({ k: kind, ...VISIT, d: detail });
+  try {
+    if (!(navigator.sendBeacon && navigator.sendBeacon("/api/e", body))) {
+      fetch("/api/e", { method: "POST", body, keepalive: true }).catch(() => {});
+    }
+  } catch (_) { /* counting is never in the way */ }
+}
+
+count("visit");
+let downloadCounted = false;
+document.addEventListener("click", (event) => {
+  const link = event.target.closest && event.target.closest("a[href]");
+  // Once per page load, and only links to a file: "View" opens a release page.
+  const file = link && /\/releases\/(?:latest\/download|download\/([^/]+))\/([^/?#]+\.exe)$/i
+    .exec(link.href);
+  if (!file || downloadCounted) return;
+  downloadCounted = true;
+  count("download", `${file[2]}@${file[1] || "latest"}`);
+});
 
 /* ═══════════════════════════════════════════════════════════════════════
    2. THE LIVE DEMO.

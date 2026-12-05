@@ -1,0 +1,8 @@
+# Short addresses for videos that show the address rather than link it
+# (a TikTok caption cannot link). Each lands on the page with its campaign tag,
+# which the page's counter reads (docs/download-tracking.md). 302, not 301: a
+# browser must not remember the hop, or a later change here would never reach it.
+/tiktok    /?src=tiktok     302
+/tt        /?src=tiktok     302
+/youtube   /?src=youtube    302
+/yt        /?src=youtube    302

@@ -1,0 +1,63 @@
+name: Download stats
+
+# Once a day, write down how many times each release file has been downloaded.
+#
+# GitHub keeps one running total per file and no history, so "downloads per
+# day" exists only if somebody writes the totals down every day. This does, just
+# after midnight UTC, into downloads.csv on the `stats` branch; then
+# `python tools/download_stats.py` turns consecutive days into a daily series
+# (docs/download-tracking.md).
+#
+# The `stats` branch, never main: a push to main cuts a release. The branch has
+# no common history with main and holds that one file. The first snapshot of a
+# day wins, so running this by hand later in the day changes nothing -- except
+# on the very first run, which is what starts the series.
+
+on:
+  schedule:
+    # Five past: GitHub queues scheduled runs on the hour and starts them late.
+    - cron: '5 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write        # to push the stats branch
+
+concurrency:
+  group: download-stats
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the stats branch
+        run: |
+          if git ls-remote --exit-code --heads origin stats > /dev/null; then
+            git fetch --depth 1 origin stats
+            git worktree add --detach stats-data FETCH_HEAD
+          else
+            # First run: a branch of its own, starting empty.
+            git worktree add --detach stats-data
+            git -C stats-data checkout --orphan stats
+            git -C stats-data rm -rf --quiet .
+          fi
+
+      - name: Write down today's counts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/download_stats.py snapshot --csv stats-data/downloads.csv
+
+      - name: Commit them
+        working-directory: stats-data
+        run: |
+          git add downloads.csv
+          if git diff --cached --quiet; then
+            echo "nothing new"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet -m "Download counts for $(date -u +%F)"
+          git push origin HEAD:refs/heads/stats

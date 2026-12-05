@@ -1,0 +1,12 @@
+{
+  "name": "flashwatch-site-functions",
+  "private": true,
+  "description": "The Netlify function behind flashwatch.app's visit and download counter. Deployed with the site; see site/README.md.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/event.test.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}

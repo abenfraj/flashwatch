@@ -68,14 +68,21 @@ python tools/make_seo.py        # if the FAQ changed: rewrites the JSON-LD
 $dist = "C:/Users/ayoub/dev/flashwatch-site-dist"
 Remove-Item -Recurse -Force $dist -ErrorAction SilentlyContinue
 New-Item -ItemType Directory $dist | Out-Null
-Copy-Item site/index.html, site/favicon.ico, site/apple-touch-icon.png, site/logo.png, site/logo-96.png, site/hero-champions.jpg, site/og-image.jpg, site/robots.txt, site/sitemap.xml, site/google22ae7561f6dcbe2b.html $dist
+Copy-Item site/index.html, site/favicon.ico, site/apple-touch-icon.png, site/logo.png, site/logo-96.png, site/hero-champions.jpg, site/og-image.jpg, site/robots.txt, site/sitemap.xml, site/google22ae7561f6dcbe2b.html, site/_redirects $dist
 Copy-Item -Recurse site/img $dist/img
-netlify deploy --prod --no-build --dir $dist
+npm ci --prefix netlify         # the counter function's one dependency
+netlify deploy --prod --no-build --dir $dist --functions netlify/functions
 ```
 
 **`img/` is part of the page.** Every champion portrait and spell icon the page
 draws is a file in it; the page never asks Riot's CDN for anything. Forget the
 folder and every icon on the live site is a broken image.
+
+**`_redirects` and the function are part of it too.** `_redirects` holds the
+short addresses for videos (`/tiktok`, `/yt`); `netlify/functions/event.mjs` is
+the counter the page posts to (`/api/e`). Deployed without `--functions`, the
+page still works and every download still goes through -- nothing is counted,
+that is all. How to read the counts: `docs/download-tracking.md`.
 
 ## The icons: why they are files here
 

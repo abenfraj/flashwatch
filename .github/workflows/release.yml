@@ -195,12 +195,24 @@ jobs:
           "size=$mb MB" >> $env:GITHUB_OUTPUT
         id: artifact
 
+      # ── The same file under a second name, for counting ────────────────
+      # GitHub counts downloads per file and nothing else. Every in-app updater
+      # ever shipped asks for Flashwatch.exe by exact name, so the site links to
+      # this copy instead, and the two counts then tell new players apart from
+      # updates (tools/download_stats.py, docs/download-tracking.md). Copied after
+      # signing, so both carry the signature; byte-identical, so SmartScreen sees
+      # one file.
+      - name: Copy it for the download page
+        run: Copy-Item dist/Flashwatch.exe dist/Flashwatch-win64.exe
+
       - name: Publish the release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: ${{ steps.meta.outputs.tag }}
           body_path: RELEASE_NOTES.md
-          files: dist/Flashwatch.exe
+          files: |
+            dist/Flashwatch.exe
+            dist/Flashwatch-win64.exe
           fail_on_unmatched_files: true
           make_latest: true
