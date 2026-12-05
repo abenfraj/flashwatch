@@ -90,26 +90,34 @@ are read the same way, `utm_campaign` and `utm_content` as `cmp`. Tags are kept
 lower-case, letters, digits, `.`, `_` and `-` only. New short addresses go in
 `site/_redirects`.
 
-## Turning it on
+## Status
 
-None of this is live yet. In order:
+Live since 2026-12-05, about 15:05 UTC:
 
-1. **Merge to main and push.** The tracking commits are marked
-   `[skip release]`, so the push itself publishes no version.
-2. **Start the daily series before the first video goes out:** GitHub ->
-   Actions -> *Download stats* -> *Run workflow*. The first run creates the
-   `stats` branch with today's totals; from then on it runs at 00:05 UTC by
-   itself. The series starts the day after the first run.
-3. **Deploy the site** with the command in `site/README.md` -- it now copies
-   `_redirects`, installs the function's dependency (`npm ci --prefix netlify`)
-   and passes `--functions netlify/functions`. Then check the counter answers:
+- on `main` as 05acb77 (both commits `[skip release]`, so no version was
+  published);
+- the *Download stats* workflow ran once by hand: the `stats` branch holds the
+  first snapshot (366 in all by then -- one more v2.1.0 download since the
+  morning). The daily series starts on 2026-12-06; downloads during the rest of
+  the 5th show as that day's first row;
+- flashwatch.app redeployed with the counter and the short links, checked live
+  (`/tiktok` -> 302 `/?src=tiktok`, the counter answering 204, the event in the
+  store and in the report; the check's event was then deleted).
 
-   ```powershell
-   curl.exe -s -o NUL -w "%{http_code}`n" -X POST https://flashwatch.app/api/e -H "Origin: https://flashwatch.app" -A "Mozilla/5.0 (Windows NT 10.0)" -d "k=visit&src=selftest"
-   ```
+To check the counter again after a deploy:
 
-   `204`, and the report then lists a `selftest` source with one visit.
-4. **The second file appears with the next release.** Until a release carries
+```powershell
+curl.exe -s -o NUL -w "%{http_code}`n" -X POST https://flashwatch.app/api/e -H "Origin: https://flashwatch.app" -A "Mozilla/5.0 (Windows NT 10.0)" -d "k=visit&src=selftest"
+```
+
+`204`, and the report lists a `selftest` source with one visit. Every site
+deploy must use the command in `site/README.md` (`_redirects`, `npm ci --prefix
+netlify`, `--functions netlify/functions`) from a checkout that has 05acb77;
+anything else switches counting off.
+
+Still to come:
+
+1. **The second file appears with the next release.** Until a release carries
    it, the site keeps linking to `Flashwatch.exe` (it switches by itself as soon
    as the latest release has the other), and new and update stay mixed. To split
    them before the next release, add the file to v2.1.0 by hand -- the same
@@ -121,7 +129,7 @@ None of this is live yet. In order:
    gh release upload v2.1.0 -R abenfraj/flashwatch $env:TEMP\fw\Flashwatch-win64.exe
    ```
 
-5. **Once a release carries it**, point the README's two download links at
+2. **Once a release carries it**, point the README's two download links at
    `releases/latest/download/Flashwatch-win64.exe`, so people arriving from
    GitHub land in **new** too. Not before: that address does not exist yet.
 
