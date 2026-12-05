@@ -226,6 +226,40 @@ check("a stale backup does not block the swap",
       target.read_bytes() == b"MZ new version")
 shutil.rmtree(directory, ignore_errors=True)
 
+# A copy fetched from the site is called Flashwatch-win64.exe. It keeps that name
+# through an update, and a backup it cannot clear (an antivirus holding it) goes
+# around under a name cleanup() still finds.
+directory = Path(tempfile.mkdtemp(prefix="flashwatch-swap-"))
+target = directory / "Flashwatch-win64.exe"
+target.write_bytes(b"MZ old version")
+staged = updater.staged_path(target)
+staged.write_bytes(b"MZ new version")
+held = updater.backup_path(target)
+held.write_bytes(b"MZ held open")
+original_unlink = Path.unlink
+
+
+def held_unlink(self, *args, **kwargs):
+    if Path(self) == held:
+        raise PermissionError("in use")
+    return original_unlink(self, *args, **kwargs)
+
+
+Path.unlink = held_unlink
+try:
+    backup = updater.install(staged, target)
+finally:
+    Path.unlink = original_unlink
+check("a renamed copy keeps its own name through an update",
+      target.read_bytes() == b"MZ new version" and target.name == "Flashwatch-win64.exe")
+check("  a backup that had to go around is one cleanup finds",
+      backup.name == "Flashwatch.previous-1.exe", backup.name)
+check("  and cleanup leaves only the program",
+      updater.cleanup(directory) == 2
+      and [p.name for p in directory.iterdir()] == ["Flashwatch-win64.exe"],
+      str(sorted(p.name for p in directory.iterdir())))
+shutil.rmtree(directory, ignore_errors=True)
+
 # The failure that matters: the old version has been moved aside and putting the
 # new one in place fails. The user must still have a program afterwards.
 directory, target, staged = fresh_install_dir()

@@ -321,9 +321,12 @@ def install(staged: Path, target: Path) -> Path:
     except OSError as exc:
         # Still held open by something -- an antivirus reading it, most likely.
         # Go around it rather than refuse the update; cleanup() globs for these.
+        # Named after BACKUP_NAME, not after the running file: a copy fetched
+        # from the site is Flashwatch-win64.exe, and a backup named after that
+        # would slip past cleanup()'s glob and stay in the folder for good.
         log.info("could not remove %s (%s)", backup.name, exc)
         for index in range(1, 100):
-            candidate = target.with_name(f"{target.stem}.previous-{index}.exe")
+            candidate = target.with_name(f"{Path(BACKUP_NAME).stem}-{index}.exe")
             if not candidate.exists():
                 backup = candidate
                 break
