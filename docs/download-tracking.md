@@ -121,9 +121,9 @@ deploy must use the command in `site/README.md` (`_redirects`, `npm ci --prefix
 netlify`, `--functions netlify/functions`) from a checkout that has 05acb77;
 anything else switches counting off.
 
-Still to come: the README's two download links still fetch `Flashwatch.exe`,
-so people arriving from GitHub count as **update**. Pointing them at
-`releases/latest/download/Flashwatch-win64.exe` moves them to **new**.
+The README's two download links fetch `Flashwatch-win64.exe` too, so people
+arriving from GitHub count as **new**; only someone who picks `Flashwatch.exe`
+off a release page by hand still lands in **update**.
 
 If a release is ever published without the second file (a hand-made one, say),
 the page falls back to `Flashwatch.exe` by itself; add the file afterwards the

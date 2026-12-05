@@ -6,7 +6,7 @@
 A small overlay shows the five enemies and every spell they took; when one is
 used, it greys out and counts down, the way your own abilities do.
 
-[**Download for Windows**](https://github.com/abenfraj/flashwatch/releases/latest/download/Flashwatch.exe)
+[**Download for Windows**](https://github.com/abenfraj/flashwatch/releases/latest/download/Flashwatch-win64.exe)
 · [Website](https://flashwatch.app)
 · [All versions](https://github.com/abenfraj/flashwatch/releases)
 
@@ -57,7 +57,7 @@ or registered trademarks of Riot Games, Inc.
 
 ## Install
 
-1. [Download `Flashwatch.exe`](https://github.com/abenfraj/flashwatch/releases/latest/download/Flashwatch.exe)
+1. [Download `Flashwatch-win64.exe`](https://github.com/abenfraj/flashwatch/releases/latest/download/Flashwatch-win64.exe)
    (~100 MB, Windows 10 or 11, 64-bit) and put it in a folder of its own --
    it keeps its settings in an `assets` folder next to itself.
 2. Double-click it. Windows says *"Windows protected your PC"* because the file
